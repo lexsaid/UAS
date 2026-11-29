@@ -5,33 +5,48 @@
 {% block content %}
 <style>
   .cabecera-pedidos { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
-  .nota-hoy { color: #1b4332; font-weight: 500; }
-  .nota-historial { color: #6c757d; }
+  .nota-hoy { color: #b85109; font-weight: 600; }
+  .nota-historial { color: var(--tinta-suave); }
   .selector-fecha { display: flex; align-items: center; gap: 0.5rem; }
-  .selector-fecha select { padding: 0.5rem; border-radius: 6px; border: 1px solid #ccc; }
+  .selector-fecha select { padding: 0.5rem; border-radius: 8px; border: 1.5px solid var(--borde-campo); background: var(--papel); color: var(--tinta); }
   .acciones-cabecera { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
-  .btn-pdf { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid #1b4332; background: #1b4332; color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; transition: background-color 0.12s; }
-  .btn-pdf:hover { background: #24503f; border-color: #24503f; }
-  .btn-pdf:disabled, .btn-pdf[aria-disabled="true"] { background: #e9ecef; border-color: #ced4da; color: #6c757d; cursor: not-allowed; }
+  .btn-pdf { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.55rem 1rem; border-radius: 8px; border: 1.5px solid var(--pizarra); background: var(--pizarra); color: var(--tiza); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; transition: background-color 0.12s; }
+  .btn-pdf:hover { background: var(--pizarra-clara); border-color: var(--pizarra-clara); }
+  .btn-pdf:disabled, .btn-pdf[aria-disabled="true"] { background: #e9e4de; border-color: #d0c7be; color: #7a7168; cursor: not-allowed; }
+  .btn-aceptados { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.55rem 1rem; border-radius: 8px; border: 1.5px solid #e86f1a; background: #e86f1a; color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; transition: background-color 0.12s; }
+  .btn-aceptados:hover { background: #cf5e0e; border-color: #cf5e0e; }
+
+  /* Barra de búsqueda */
+  .busqueda-pedidos { display: flex; align-items: center; flex-wrap: wrap; gap: 0.65rem; margin-bottom: 1.25rem; padding: 0.85rem 1rem; background: var(--papel); border: 1.5px solid var(--borde); border-radius: 12px; }
+  .busqueda-pedidos input[type="search"] { flex: 1; min-width: 180px; padding: 0.55rem 0.85rem; border-radius: 8px; border: 1.5px solid var(--borde-campo); background: var(--fondo); color: var(--tinta); font: inherit; }
+  .busqueda-pedidos input[type="search"]::placeholder { color: var(--tinta-suave); }
+  .busqueda-pedidos .btn-buscar { padding: 0.55rem 1rem; border-radius: 8px; border: 1.5px solid var(--pizarra); background: var(--pizarra); color: var(--tiza); font: inherit; font-weight: 700; cursor: pointer; }
+  .busqueda-pedidos .btn-buscar:hover { background: var(--pizarra-clara); }
+  .busqueda-pedidos .btn-limpiar { padding: 0.55rem 0.85rem; border-radius: 8px; border: 1.5px solid var(--borde-campo); background: transparent; color: var(--pizarra); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .busqueda-pedidos .btn-limpiar:hover { background: var(--fondo); }
+  .busqueda-resultados { margin-bottom: 1rem; color: var(--tinta-suave); font-size: 0.95rem; }
 
   .lista-pedidos { display: grid; gap: 1rem; }
-  .pedido { background: #fff; border: 1px dashed #ccc; border-radius: 10px; padding: 1.25rem; }
+  .pedido { background: var(--papel); border: 1.5px solid var(--borde); border-radius: 12px; padding: 1.25rem; }
   .pedido-fila { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; }
-  .pedido-folio { font-weight: bold; font-size: 1.1rem; }
-  .pedido-hora { margin-left: 0.5rem; color: #666; }
+  .pedido-folio { font-weight: bold; font-size: 1.1rem; color: var(--pizarra); }
+  .pedido-hora { margin-left: 0.5rem; color: var(--tinta-suave); }
   .pedido p { margin: 0.25rem 0; }
   .pedido ul { margin: 0.5rem 0; padding-left: 1.2rem; }
-  .pedido-motivo { color: #dc3545; margin-top: 0.5rem; }
+  .pedido-motivo { color: var(--chile); margin-top: 0.5rem; }
   .pedido-acciones { display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
 
   .badge { padding: 0.3rem 0.75rem; border-radius: 20px; font-size: 0.85rem; font-weight: bold; }
-  .badge-aceptado { background: #d4edda; color: #155724; }
+  .badge-aceptado { background: #dff2e4; color: #155724; }
   .badge-rechazado { background: #f8d7da; color: #721c24; }
-  .badge-pendiente { background: #fff3cd; color: #856404; }
+  .badge-pendiente { background: #fff0dc; color: #8c4507; }
+  .badge-entregado { background: #141414; color: #ffffff; }
+  .badge-sin-entregar { background: #fff1e6; color: #b85109; border: 1px solid #f2b78a; }
 
-  .btn-detalles { display: inline-flex; align-items: center; padding: 0.5rem 1rem; border-radius: 6px; background: #495057; color: #fff; text-decoration: none; }
+  .btn-detalles { display: inline-flex; align-items: center; padding: 0.5rem 1rem; border-radius: 8px; background: var(--pizarra); color: var(--tiza); font-weight: 600; text-decoration: none; }
+  .btn-detalles:hover { background: var(--pizarra-clara); }
 
-  .sin-pedidos { text-align: center; padding: 2rem; background: #fff; border-radius: 10px; border: 1px dashed #ccc; }
+  .sin-pedidos { text-align: center; padding: 2rem; background: var(--papel); border-radius: 12px; border: 1.5px dashed var(--borde-campo); }
 </style>
 
 <div class="contenedor">
@@ -41,7 +56,7 @@
       {% if es_hoy %}
         <p class="nota-hoy">Tanda actual: abre los detalles para aceptar o cancelar los pedidos pendientes.</p>
       {% else %}
-        <p class="nota-historial">Historial de un día pasado: <strong>modo solo consulta</strong> (no se permiten modificaciones).</p>
+        <p class="nota-historial">Historial de un día pasado: puedes continuar la gestión de pedidos pendientes y generar su PDF.</p>
       {% endif %}
     </div>
 
@@ -62,19 +77,39 @@
         <noscript><button type="submit">Ver</button></noscript>
       </form>
 
-      {% if es_hoy %}
+      {% if puede_gestionar %}
         <a class="btn-pdf" href="{% url 'comedor:generar_pdf_pedidos' %}?fecha={{ fecha_consulta|date:'Y-m-d' }}"
            {% if not pedidos_aceptados_count %}data-sin-aceptados="true"{% endif %}>
           Generar pdf
         </a>
       {% else %}
         <button type="button" class="btn-pdf" disabled aria-disabled="true"
-                title="Solo se puede generar el PDF de los pedidos del día vigente">
+                title="No se puede generar el PDF de una tanda futura">
           Generar pdf
         </button>
       {% endif %}
+      <a class="btn-aceptados" href="{% url 'comedor:pedidos_aceptados' %}?fecha={{ fecha_consulta|date:'Y-m-d' }}">
+        Ver pedidos aceptados{% if pedidos_aceptados_count %} ({{ pedidos_aceptados_count }}){% endif %}
+      </a>
     </div>
   </div>
+
+  <!-- Barra de búsqueda por texto -->
+  <form method="get" class="busqueda-pedidos" aria-label="Buscar pedidos">
+    <input type="hidden" name="fecha" value="{{ fecha_consulta|date:'Y-m-d' }}">
+    <input type="search" name="q" value="{{ query }}" placeholder="Buscar por folio, nombre o matrícula…" autocomplete="off">
+    <button type="submit" class="btn-buscar">Buscar</button>
+    {% if query %}
+      <a class="btn-limpiar" href="{% url 'comedor:lista_pedidos' %}?fecha={{ fecha_consulta|date:'Y-m-d' }}">Limpiar</a>
+    {% endif %}
+  </form>
+
+  {% if query %}
+    <p class="busqueda-resultados">
+      Mostrando {{ pedidos|length }} de {{ total_pedidos }} pedidos
+      {% if query %} con «{{ query }}»{% endif %}
+    </p>
+  {% endif %}
 
   {% if pedidos %}
     <div class="lista-pedidos">
@@ -110,6 +145,11 @@
                 {% else %}badge-pendiente{% endif %}">
                 {{ pedido.get_estado_aceptacion_display }}
               </span>
+              {% if pedido.estado_aceptacion == 'aceptado' %}
+                <span class="badge {% if pedido.entregado %}badge-entregado{% else %}badge-sin-entregar{% endif %}">
+                  {{ pedido.estado_entrega_display }}
+                </span>
+              {% endif %}
 
             </div>
           </div>
@@ -118,7 +158,11 @@
     </div>
   {% else %}
     <p class="sin-pedidos">
-      No hay pedidos registrados para el día {{ fecha_consulta|date:"d/m/Y" }}.
+      {% if query %}
+        No se encontraron pedidos que coincidan con la búsqueda.
+      {% else %}
+        No hay pedidos registrados para el día {{ fecha_consulta|date:"d/m/Y" }}.
+      {% endif %}
     </p>
   {% endif %}
 </div>

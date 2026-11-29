@@ -11,9 +11,11 @@
   .detalle-encabezado h2, .detalle-alumno h3 { margin: 0; }
   .detalle-encabezado p, .detalle-alumno p { margin: .35rem 0 0; color: #666; }
   .detalle-estado { display: inline-block; padding: .35rem .75rem; border-radius: 20px; font-size: .85rem; font-weight: bold; white-space: nowrap; }
-  .detalle-estado-pendiente { background: #fff3cd; color: #856404; }
+  .detalle-estado-pendiente { background: #fff0dc; color: #8c4507; }
   .detalle-estado-aceptado { background: #d4edda; color: #155724; }
   .detalle-estado-rechazado { background: #f8d7da; color: #721c24; }
+  .detalle-estado-entregado { background: #141414; color: #ffffff; }
+  .detalle-estado-sin-entregar { background: #fff1e6; color: #b85109; border: 1px solid #f2b78a; }
   .detalle-alumno { display: flex; align-items: center; gap: 1rem; margin-top: 1.25rem; }
   .detalle-foto { width: 6rem; height: 6rem; flex: none; border-radius: 50%; object-fit: cover; background: #f1f3f5; }
   .detalle-foto-placeholder { display: grid; place-items: center; color: #6c757d; }
@@ -25,14 +27,16 @@
   .detalle-total { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0; font-size: 1.15rem; }
   .detalle-comprobante { width: 100%; min-height: 65vh; border: 1px solid #ddd; border-radius: 6px; }
   .detalle-imagen { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; object-fit: contain; }
-  .detalle-volver { display: inline-block; margin: .25rem 0 1rem; color: #1b4332; }
-  .pedido-acciones { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem; }
-  .pedido-acciones form { margin: 0; }
+  .detalle-volver { display: inline-block; margin: .25rem 0 1rem; color: var(--pizarra); font-weight: 700; }
+  .pedido-acciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; align-items: stretch; }
+  .pedido-acciones form { margin: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem; padding: 1rem; border: 1.5px solid var(--borde); border-radius: 10px; background: var(--fondo); }
   .pedido-acciones label { display: block; margin-bottom: .35rem; font-weight: bold; }
-  .pedido-acciones textarea { display: block; width: min(100%, 28rem); box-sizing: border-box; margin-bottom: .5rem; padding: .5rem; border: 1px solid #ccc; border-radius: 6px; font: inherit; }
-  .btn-accion { display: inline-flex; align-items: center; padding: .6rem 1rem; border: 0; border-radius: 6px; color: #fff; cursor: pointer; }
+  .pedido-acciones .accion-ayuda { margin: 0; color: var(--tinta-suave); font-size: 0.92rem; line-height: 1.45; }
+  .pedido-acciones textarea { display: block; width: 100%; box-sizing: border-box; padding: .55rem; border: 1.5px solid var(--borde-campo); border-radius: 8px; background: var(--papel); font: inherit; resize: vertical; }
+  .btn-accion { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; min-height: 2.6rem; padding: .6rem 1.15rem; border: 0; border-radius: 8px; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
   .btn-accion:disabled { background: #6c757d; cursor: not-allowed; }
-  .btn-aceptar { background: #1b4332; }
+  .btn-aceptar { background: #e86f1a; }
+  .btn-aceptar:hover { background: #cf5e0e; }
   .btn-cancelar { background: #dc3545; }
   @media (max-width: 520px) {
     .detalle-seccion { padding: 1rem; }
@@ -56,6 +60,11 @@
       <span class="detalle-estado detalle-estado-{{ pedido.estado_aceptacion }}">
         {{ pedido.get_estado_aceptacion_display }}
       </span>
+      {% if pedido.estado_aceptacion == 'aceptado' %}
+        <span class="detalle-estado {% if pedido.entregado %}detalle-estado-entregado{% else %}detalle-estado-sin-entregar{% endif %}">
+          {{ pedido.estado_entrega_display }}
+        </span>
+      {% endif %}
     </div>
     <div class="detalle-alumno">
       {% if pedido.alumno.foto %}
@@ -68,7 +77,6 @@
       <div>
         <h3>{{ pedido.alumno.nombre_completo }}</h3>
         <p><strong>Matrícula:</strong> {{ pedido.alumno.matricula }}</p>
-        <p><strong>Correo:</strong> {{ pedido.alumno.correo }}</p>
       </div>
     </div>
     {% if pedido.razon_rechazo %}
@@ -110,22 +118,28 @@
     <strong>${{ pedido.total|floatformat:2 }} MXN</strong>
   </section>
 
-  {% if es_hoy and pedido.estado_aceptacion == 'pendiente' %}
+  {% if puede_gestionar and pedido.estado_aceptacion == 'pendiente' %}
     <section class="detalle-seccion">
       <h2>Acciones del pedido</h2>
       <div class="pedido-acciones">
         <form method="post" action="{% url 'comedor:aceptar_pedido' pedido.pk %}"
               data-confirm="¿Confirmas que deseas aceptar el pedido {{ pedido.folio }}?">
           {% csrf_token %}
+          <div>
+            <label>Aprobar solicitud</label>
+            <p class="accion-ayuda">Si el comprobante es válido, acepta el pedido para pasarlo a preparación y entrega.</p>
+          </div>
           <button type="submit" class="btn-accion btn-aceptar">Aceptar pedido</button>
         </form>
 
         <form method="post" action="{% url 'comedor:rechazar_pedido' pedido.pk %}"
               data-confirm="¿Confirmas que deseas cancelar el pedido {{ pedido.folio }}? Esta acción no se puede deshacer.">
           {% csrf_token %}
-          <label for="razon-rechazo">Razón de cancelación:</label>
-          <textarea id="razon-rechazo" name="razon_rechazo" required rows="3"
-                    placeholder="Ej. Comprobante ilegible..."></textarea>
+          <div>
+            <label for="razon-rechazo">Razón de cancelación:</label>
+            <textarea id="razon-rechazo" name="razon_rechazo" required rows="3"
+                      placeholder="Ej. Comprobante ilegible..."></textarea>
+          </div>
           <button type="submit" class="btn-accion btn-cancelar">Cancelar pedido</button>
         </form>
       </div>

@@ -29,6 +29,7 @@
 
   var prev = {
     nombre: q('[data-prev-nombre]'),
+    categoria: q('[data-prev-categoria]'),
     chips: q('[data-prev-chips]'),
     precio: q('[data-prev-precio]'),
     foto: q('[data-prev-foto]'),
@@ -194,6 +195,20 @@
   precio.addEventListener('input', actualizarPrecio);
   actualizarNombre();
   actualizarPrecio();
+
+  var radiosCategoria = document.querySelectorAll('input[name="categoria"]');
+  function actualizarCategoria() {
+    if (!prev.categoria) { return; }
+    var seleccionado = document.querySelector('input[name="categoria"]:checked');
+    var esBebida = seleccionado && seleccionado.value === 'bebida';
+    prev.categoria.textContent = esBebida ? 'Bebidas' : 'Comidas';
+    prev.categoria.classList.toggle('badge-cat-bebida', esBebida);
+    prev.categoria.classList.toggle('badge-cat-comida', !esBebida);
+  }
+  radiosCategoria.forEach(function (radio) {
+    radio.addEventListener('change', actualizarCategoria);
+  });
+  actualizarCategoria();
 
   /* ---------- Foto ---------- */
 

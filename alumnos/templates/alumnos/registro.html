@@ -3,10 +3,19 @@
 {% block title %}Registrarse · Alumnos{% endblock %}
 {% block extra_head %}{{ block.super }}<script src="{% static 'alumnos/registro.js' %}" defer></script>{% endblock %}
 {% block content %}
-<section class="pizarra registro-encabezado"><h1>Registrarse</h1></section>
-<form method="post" enctype="multipart/form-data" class="tarjeta registro-form" novalidate>
+<section class="pizarra registro-encabezado">
+  <div class="registro-logos" aria-hidden="true">
+    <img src="{% static 'img/uaz-sello-azul.jpg' %}" alt="" class="marca-logo marca-logo-uaz">
+    <img src="{% static 'img/cafeteria-logo.png' %}" alt="" class="marca-logo marca-logo-cafe">
+  </div>
+  <div>
+    <p class="sobretexto">UAZ · CAFETERÍA D'LYCRIS BN</p>
+    <h1>Registrarse</h1>
+  </div>
+</section>
+<form method="post" enctype="multipart/form-data" class="tarjeta registro-form">
   {% csrf_token %}
-  <p class="ayuda introduccion">Todos los campos son obligatorios excepto el apellido materno y la foto.</p>
+  <p class="ayuda introduccion">Todos los campos son obligatorios excepto el apellido materno.</p>
   {% if form.non_field_errors %}<div class="errores-form" role="alert">{{ form.non_field_errors }}</div>{% endif %}
   {% for field in form %}
   <div class="campo">

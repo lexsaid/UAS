@@ -4,6 +4,7 @@ from uuid import uuid4
 from django.conf import settings
 from django.core.files.storage import FileSystemStorage
 from django.db import models
+from django.db.models import Count, OuterRef, Subquery
 from django.db.models.functions import Lower
 from django.utils import timezone
 
@@ -62,6 +63,21 @@ def archivo_comprobante(instance, filename):
     return f'{uuid4().hex}{Path(filename).suffix.lower()}'
 
 
+class CompraQuerySet(models.QuerySet):
+    def with_daily_number(self):
+        anterior_o_actual = (
+            Compra.objects.filter(
+                fecha_servicio=OuterRef('fecha_servicio'),
+                pk__lte=OuterRef('pk'),
+            )
+            .order_by()
+            .values('fecha_servicio')
+            .annotate(numero=Count('pk'))
+            .values('numero')
+        )
+        return self.annotate(_numero_dia=Subquery(anterior_o_actual))
+
+
 class Compra(models.Model):
     numero = models.UUIDField(default=uuid4, unique=True, editable=False)
     alumno = models.ForeignKey(Alumno, on_delete=models.PROTECT, related_name='compras')
@@ -73,10 +89,28 @@ class Compra(models.Model):
     fecha_servicio = models.DateField(default=timezone.localdate, db_index=True, editable=False)
     estado_aceptacion = models.CharField(max_length=20, default='pendiente', choices=[('pendiente', 'Pendiente'), ('aceptado', 'Aceptado'), ('rechazado', 'Rechazado')])
     razon_rechazo = models.TextField(blank=True, default='')
+    entregado = models.BooleanField(default=False, db_index=True)
+    firma_entrega = models.ImageField(upload_to='firmas/', blank=True, null=True)
+
+    objects = CompraQuerySet.as_manager()
 
     class Meta:
         ordering = ['-creada']
 
     @property
+    def numero_dia(self):
+        numero_anotado = self.__dict__.get('_numero_dia')
+        if numero_anotado is not None:
+            return numero_anotado
+        return type(self).objects.filter(
+            fecha_servicio=self.fecha_servicio,
+            pk__lte=self.pk,
+        ).count()
+
+    @property
     def folio(self):
-        return f'UAS-{self.numero.hex[:12].upper()}'
+        return f'UAS-{self.fecha_servicio:%Y%m%d}-{self.numero_dia:03d}'
+
+    @property
+    def estado_entrega_display(self):
+        return 'Entregado' if self.entregado else 'Sin entregar'

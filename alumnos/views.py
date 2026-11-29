@@ -112,10 +112,23 @@ def consultar_horario_pedidos(request):
 def mostrar_menu(request):
     resumen = obtener_resumen_carrito(request.user.alumno)
     cantidades = {item.comida_id: item.cantidad for item in resumen['items']}
-    comidas = list(Comida.objects.all())
-    for comida in comidas:
+    categoria = request.GET.get('categoria', '')
+    if categoria not in (Comida.CATEGORIA_COMIDA, Comida.CATEGORIA_BEBIDA):
+        categoria = ''
+    todas = list(Comida.objects.all())
+    for comida in todas:
         comida.en_carrito = cantidades.get(comida.pk, 0)
-    return render(request, 'alumnos/menu.html', {'comidas': comidas, **resumen})
+    platos = [c for c in todas if c.categoria == Comida.CATEGORIA_COMIDA]
+    bebidas = [c for c in todas if c.categoria == Comida.CATEGORIA_BEBIDA]
+    comidas = platos if categoria == Comida.CATEGORIA_COMIDA else (bebidas if categoria == Comida.CATEGORIA_BEBIDA else todas)
+    return render(request, 'alumnos/menu.html', {
+        'comidas': comidas,
+        'platos': platos,
+        'bebidas': bebidas,
+        'categoria_activa': categoria,
+        'total_todas': len(todas),
+        **resumen,
+    })
 
 
 def obtener_resumen_carrito(alumno):
@@ -127,7 +140,7 @@ def obtener_resumen_carrito(alumno):
 @requerir_alumno
 def mostrar_carrito(request):
     resumen = obtener_resumen_carrito(request.user.alumno)
-    resumen['numero_compra'] = f'UAS-{obtener_numero_carrito(request).hex[:12].upper()}'
+    resumen['numero_compra'] = 'Se asignará al confirmar'
     return render(request, 'alumnos/carrito.html', resumen)
 
 
@@ -164,7 +177,7 @@ def confirmar_compra(request):
             form.add_error(None, 'El registro de pedidos está cerrado. Consulta el horario en Inicio. Tu carrito se conserva.')
             estado_horario = obtener_estado_horario(horario)
             return render(request, 'alumnos/confirmar_compra.html', {
-                **resumen, 'form': form, 'numero_compra': f'UAS-{numero.hex[:12].upper()}',
+                **resumen, 'form': form, 'numero_compra': 'Se asignará al confirmar',
                 'estado_horario': estado_horario,
             })
         try:
@@ -197,7 +210,7 @@ def confirmar_compra(request):
     if not resumen['items']:
         return redirect('alumnos:carrito')
     return render(request, 'alumnos/confirmar_compra.html', {
-        **resumen, 'form': form, 'numero_compra': f'UAS-{numero.hex[:12].upper()}',
+        **resumen, 'form': form, 'numero_compra': 'Se asignará al confirmar',
         'estado_horario': estado_horario,
     })
 
@@ -266,7 +279,7 @@ def ajustar_cantidad_carrito(request, pk, delta):
 
 def generar_respuesta_carrito(request, mensaje):
     resumen = obtener_resumen_carrito(request.user.alumno)
-    resumen['numero_compra'] = f'UAS-{obtener_numero_carrito(request).hex[:12].upper()}'
+    resumen['numero_compra'] = 'Se asignará al confirmar'
     return JsonResponse({'html': render_to_string('alumnos/carrito.html#contenido_carrito', resumen, request=request),
                          'mensaje': mensaje, 'cantidad_carrito': resumen['cantidad_carrito'],
                          'total': str(resumen['total_carrito'])})
@@ -285,7 +298,9 @@ def eliminar_del_carrito(request, pk):
 
 @requerir_alumno
 def mostrar_historial(request):
-    return render(request, 'alumnos/historial.html', {'compras': request.user.alumno.compras.all()})
+    return render(request, 'alumnos/historial.html', {
+        'compras': request.user.alumno.compras.with_daily_number(),
+    })
 
 
 @require_POST

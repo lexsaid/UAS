@@ -1,45 +1,113 @@
 {% extends "comedor/base_comedor.html" %}
 
-{% block title %}Ver comedor · Comedor{% endblock %}
+{% block title %}Ver comedor · Cafetería D'LYCRIS BN{% endblock %}
 {% block titulo_pagina %}Ver comedor{% endblock %}
 
 {% block content %}
-  {% if comidas %}
-    <ul class="platos">
-      {% for comida in comidas %}
-        <li class="plato">
-          <div class="plato-foto"><img src="{{ comida.imagen.url }}" alt="{{ comida.nombre }}" width="96" height="96"></div>
-          <div class="plato-cuerpo">
-            <h2 class="plato-nombre">{{ comida.nombre }}</h2>
-            {% with ingredientes=comida.ingredientes_lista %}
-              <ul class="chips chips-lectura">
-                {% for ingrediente in ingredientes|slice:":5" %}<li class="chip">{{ ingrediente }}</li>{% endfor %}
-                {% if ingredientes|length > 5 %}<li class="chip chip-mas">+{{ ingredientes|length|add:"-5" }} más</li>{% endif %}
-              </ul>
-            {% endwith %}
-            <div class="plato-acciones">
-              <a href="{% url 'comedor:editar' comida.pk %}" class="enlace-accion">
-                <svg class="icono" aria-hidden="true"><use href="#i-lapiz"></use></svg> Editar
-              </a>
-              <form method="post" action="{% url 'comedor:eliminar' comida.pk %}"
-                    onsubmit="return confirm('¿Eliminar {{ comida.nombre|escapejs }}?');">
-                {% csrf_token %}
-                <button type="submit" class="enlace-accion enlace-peligro">
-                  <svg class="icono" aria-hidden="true"><use href="#i-basura"></use></svg> Eliminar
-                </button>
-              </form>
-            </div>
-          </div>
-          <span class="etiqueta etiqueta-precio">${{ comida.precio }}</span>
-        </li>
-      {% endfor %}
-    </ul>
+  {% if total_todas %}
+    <nav class="categorias-tabs" aria-label="Categorías del menú">
+      <a class="categoria-tab{% if not categoria_activa %} activa{% endif %}" href="{% url 'comedor:lista' %}">
+        Todas <span class="tab-cuenta">{{ total_todas }}</span>
+      </a>
+      <a class="categoria-tab{% if categoria_activa == 'comida' %} activa{% endif %}" href="{% url 'comedor:lista' %}?categoria=comida">
+        Comidas <span class="tab-cuenta">{{ platos|length }}</span>
+      </a>
+      <a class="categoria-tab{% if categoria_activa == 'bebida' %} activa{% endif %}" href="{% url 'comedor:lista' %}?categoria=bebida">
+        Bebidas <span class="tab-cuenta">{{ bebidas|length }}</span>
+      </a>
+    </nav>
+
+    {% if categoria_activa == 'comida' or not categoria_activa %}
+      <section class="categoria-bloque" aria-labelledby="cat-comidas">
+        <div class="categoria-cabecera">
+          <h2 id="cat-comidas">Comidas <span class="categoria-conteo">({{ platos|length }})</span></h2>
+          <a class="categoria-agregar" href="{% url 'comedor:agregar' %}?categoria=comida">+ Agregar comida</a>
+        </div>
+        {% if platos %}
+          <ul class="platos">
+            {% for comida in platos %}
+              <li class="plato">
+                <div class="plato-foto"><img src="{{ comida.imagen.url }}" alt="{{ comida.nombre }}" width="96" height="96"></div>
+                <div class="plato-cuerpo">
+                  <span class="badge-categoria badge-cat-comida">Comidas</span>
+                  <h3 class="plato-nombre">{{ comida.nombre }}</h3>
+                  {% with ingredientes=comida.ingredientes_lista %}
+                    <ul class="chips chips-lectura">
+                      {% for ingrediente in ingredientes|slice:":5" %}<li class="chip">{{ ingrediente }}</li>{% endfor %}
+                      {% if ingredientes|length > 5 %}<li class="chip chip-mas">+{{ ingredientes|length|add:"-5" }} más</li>{% endif %}
+                    </ul>
+                  {% endwith %}
+                  <div class="plato-acciones">
+                    <a href="{% url 'comedor:editar' comida.pk %}" class="enlace-accion">
+                      <svg class="icono" aria-hidden="true"><use href="#i-lapiz"></use></svg> Editar
+                    </a>
+                    <form method="post" action="{% url 'comedor:eliminar' comida.pk %}"
+                          onsubmit="return confirm('¿Eliminar {{ comida.nombre|escapejs }}?');">
+                      {% csrf_token %}
+                      <button type="submit" class="enlace-accion enlace-peligro">
+                        <svg class="icono" aria-hidden="true"><use href="#i-basura"></use></svg> Eliminar
+                      </button>
+                    </form>
+                  </div>
+                </div>
+                <span class="etiqueta etiqueta-precio">${{ comida.precio }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="categoria-vacia">No hay comidas registradas en esta categoría todavía.</p>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {% if categoria_activa == 'bebida' or not categoria_activa %}
+      <section class="categoria-bloque" aria-labelledby="cat-bebidas">
+        <div class="categoria-cabecera">
+          <h2 id="cat-bebidas">Bebidas <span class="categoria-conteo">({{ bebidas|length }})</span></h2>
+          <a class="categoria-agregar" href="{% url 'comedor:agregar' %}?categoria=bebida">+ Agregar bebida</a>
+        </div>
+        {% if bebidas %}
+          <ul class="platos">
+            {% for comida in bebidas %}
+              <li class="plato">
+                <div class="plato-foto"><img src="{{ comida.imagen.url }}" alt="{{ comida.nombre }}" width="96" height="96"></div>
+                <div class="plato-cuerpo">
+                  <span class="badge-categoria badge-cat-bebida">Bebidas</span>
+                  <h3 class="plato-nombre">{{ comida.nombre }}</h3>
+                  {% with ingredientes=comida.ingredientes_lista %}
+                    <ul class="chips chips-lectura">
+                      {% for ingrediente in ingredientes|slice:":5" %}<li class="chip">{{ ingrediente }}</li>{% endfor %}
+                      {% if ingredientes|length > 5 %}<li class="chip chip-mas">+{{ ingredientes|length|add:"-5" }} más</li>{% endif %}
+                    </ul>
+                  {% endwith %}
+                  <div class="plato-acciones">
+                    <a href="{% url 'comedor:editar' comida.pk %}" class="enlace-accion">
+                      <svg class="icono" aria-hidden="true"><use href="#i-lapiz"></use></svg> Editar
+                    </a>
+                    <form method="post" action="{% url 'comedor:eliminar' comida.pk %}"
+                          onsubmit="return confirm('¿Eliminar {{ comida.nombre|escapejs }}?');">
+                      {% csrf_token %}
+                      <button type="submit" class="enlace-accion enlace-peligro">
+                        <svg class="icono" aria-hidden="true"><use href="#i-basura"></use></svg> Eliminar
+                      </button>
+                    </form>
+                  </div>
+                </div>
+                <span class="etiqueta etiqueta-precio">${{ comida.precio }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="categoria-vacia">No hay bebidas registradas en esta categoría todavía.</p>
+        {% endif %}
+      </section>
+    {% endif %}
   {% else %}
     <div class="vacio">
       <svg class="icono icono-grande" aria-hidden="true"><use href="#i-cubiertos"></use></svg>
       <p>Todavía no hay comidas guardadas en el menú.</p>
       <a class="boton boton-primario" href="{% url 'comedor:agregar' %}">
-        <svg class="icono" aria-hidden="true"><use href="#i-mas"></use></svg> Agregar comida
+        <svg class="icono" aria-hidden="true"><use href="#i-mas"></use></svg> Agregar al menú
       </a>
     </div>
   {% endif %}
@@ -48,8 +116,8 @@
     <a class="boton boton-secundario" href="{% url 'comedor:inicio' %}">
       <svg class="icono" aria-hidden="true"><use href="#i-atras"></use></svg> Atrás
     </a>
-    <a class="boton boton-primario" href="{% url 'comedor:agregar' %}">
-      <svg class="icono" aria-hidden="true"><use href="#i-mas"></use></svg> Agregar comida
+    <a class="boton boton-primario" href="{% url 'comedor:agregar' %}{% if categoria_activa %}?categoria={{ categoria_activa }}{% endif %}">
+      <svg class="icono" aria-hidden="true"><use href="#i-mas"></use></svg> Agregar {% if categoria_activa == 'bebida' %}bebida{% else %}al menú{% endif %}
     </a>
   </div>
 {% endblock %}

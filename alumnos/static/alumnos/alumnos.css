@@ -1,4 +1,28 @@
-/* Componentes de alumnos sobre las variables y formularios de base.css. */
+/* Componentes de alumnos: identidad visual UAZ (azul marino y oro) + Cafetería D'LYCRIS BN (negro y naranja). */
+:root {
+  --uaz-azul: #011f3b;
+  --uaz-azul-claro: #0f3b68;
+  --uaz-oro: #c6a562;
+  --uaz-oro-claro: #e7d19b;
+  --uaz-oro-suave: #faf3e0;
+  --cafe-negro: #141414;
+  --cafe-naranja: #e86f1a;
+  --cafe-naranja-oscura: #cf5c0b;
+  --cafe-naranja-suave: #fff1e6;
+
+  --pizarra: #011f3b;
+  --pizarra-clara: #0f3b68;
+  --tiza: #faf8f4;
+  --fondo: #f3f5f8;
+  --papel: #ffffff;
+  --tinta: #101c2b;
+  --tinta-suave: #4c5b6e;
+  --borde: #d2dae4;
+  --borde-campo: #7b8ba1;
+  --etiqueta: #e86f1a;
+  --chile: #b32d22;
+  --foco: #e86f1a;
+}
 .alumnos-cabecera {position:relative;z-index:20}
 .cabecera-cuenta {display:flex;align-items:center;gap:1.25rem;min-width:0}
 .usuario-resumen {display:flex;align-items:center;gap:.7rem;min-width:0}
@@ -560,3 +584,121 @@
 .resumen-carrito .ticket-nota {margin:1.15rem 0 0;text-align:center;color:#64705e;font-size:.76rem;line-height:1.65}
 .resumen-siguiente {display:block;font-weight:600;color:#3c5636;margin-bottom:.2rem}
 @media(max-width:45rem){.resumen-cabecera{padding:1.1rem 1.25rem}.resumen-datos{padding:1.1rem 1.25rem}.resumen-carrito .resumen-cabecera h2{font-size:1.5rem}.resumen-carrito .ticket-total>strong{font-size:2.15rem}}
+
+/* ---------- Identidad UAZ + Cafetería D'LYCRIS BN en Alumnos ---------- */
+.boton-primario {background:var(--uaz-azul);border-color:var(--uaz-azul);color:var(--tiza)}
+.boton-primario:hover {background:var(--uaz-azul-claro);border-color:var(--uaz-azul-claro)}
+.boton-secundario {border-color:var(--uaz-azul);color:var(--uaz-azul)}
+.boton-secundario:hover {background:#011f3b12}
+.aviso {border-left-color:var(--uaz-oro);background:var(--uaz-oro-suave)}
+
+.alumnos-cabecera {
+  background:linear-gradient(120deg, var(--uaz-azul) 0%, #07294d 72%, var(--cafe-negro) 100%);
+  color:var(--tiza);
+  border-bottom:3px solid var(--uaz-oro);
+  box-shadow:0 4px 18px #011f3b22;
+}
+.alumnos-cabecera .marca {display:flex;align-items:center;gap:.75rem;min-width:0}
+.marca-logos {display:inline-flex;align-items:center;flex:none}
+.marca-logo {width:2.55rem;height:2.55rem;border-radius:50%;object-fit:cover;flex:none}
+.marca-logo-uaz {border:2px solid var(--uaz-oro);background:var(--uaz-azul)}
+.marca-logo-cafe {border:2px solid var(--cafe-naranja);background:#000;margin-left:-.55rem}
+.marca-identidad {display:grid;gap:.08rem;min-width:0}
+.marca-subtitulo {font-family:var(--sans);font-size:.62rem;font-weight:800;letter-spacing:.11em;color:var(--uaz-oro-claro);margin:0}
+.marca-titulo {font-family:var(--serif);font-size:1.4rem;font-weight:700;line-height:1.15;min-width:0}
+.marca-titulo span {font-family:var(--sans);font-size:.8rem;margin-left:.45rem;font-weight:500;color:#e4d3ab}
+.usuario-avatar {border-color:var(--uaz-oro)}
+.usuario-matricula {color:#ccd7e4}
+.alumnos-desplegable[open] .alumnos-hamburguesa {background:var(--uaz-oro);box-shadow:-0 0 0 transparent;box-shadow:0 -6px 0 var(--uaz-oro),0 6px 0 var(--uaz-oro)}
+.alumnos-opciones a:hover,.alumnos-opciones button:hover,.alumnos-opciones [aria-current=page] {background:#eef2f7;color:var(--uaz-azul)}
+
+/* Login: tarjeta institucional UAZ + Cafetería */
+.pizarra.bienvenida {
+  background:radial-gradient(ellipse at top right, rgba(232,111,26,.18), transparent 55%),
+             radial-gradient(ellipse at bottom left, rgba(198,165,98,.18), transparent 60%),
+             var(--uaz-azul);
+  border:2px solid var(--uaz-oro);
+  color:var(--tiza);
+}
+.bienvenida-logos {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem;
+  margin-bottom:1.2rem;
+  padding-bottom:1rem;
+  border-bottom:1px dashed rgba(198,165,98,.45);
+}
+.bienvenida-uaz-banner {height:3rem;width:auto;max-width:72%;object-fit:contain}
+.bienvenida-cafeteria-logo {width:4rem;height:4rem;border-radius:50%;object-fit:cover;border:2px solid var(--cafe-naranja);background:#000;flex:none}
+.firma-institucion {color:var(--uaz-oro-claro)}
+.firma-institucion>span {background:var(--cafe-naranja)}
+
+/* Registro */
+.pizarra.registro-encabezado {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:1rem;
+  padding:.9rem 1.25rem;
+  text-align:left;
+  background:var(--uaz-azul);
+  border-bottom:3px solid var(--uaz-oro);
+}
+.registro-encabezado .sobretexto {margin:0 0 .15rem;font-size:.66rem;letter-spacing:.12em;color:var(--uaz-oro-claro)}
+.registro-logos {display:flex;align-items:center}
+
+/* Banner de alianza en Inicio de Alumnos */
+.inicio-alianza-banner {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:1rem;
+  padding:1.1rem 1.5rem;
+  margin:.5rem 0 1.1rem;
+  border-radius:18px;
+  background:linear-gradient(125deg, var(--uaz-azul) 0%, #07294d 65%, var(--cafe-negro) 100%);
+  border:2px solid var(--uaz-oro);
+  color:var(--tiza);
+  box-shadow:0 8px 24px #011f3b18;
+}
+.alianza-uaz-banner {height:2.75rem;width:auto;max-width:100%;object-fit:contain}
+.alianza-cafeteria {display:flex;align-items:center;gap:.75rem}
+.alianza-cafeteria-logo {width:3.25rem;height:3.25rem;border-radius:50%;object-fit:cover;border:2px solid var(--cafe-naranja);background:#000;flex:none}
+.alianza-cafeteria-texto {display:grid;gap:.1rem}
+.alianza-cafeteria-texto span {font-size:.62rem;font-weight:800;letter-spacing:.12em;color:var(--cafe-naranja)}
+.alianza-cafeteria-texto strong {font-family:var(--serif);font-size:1.05rem;color:var(--tiza)}
+
+/* Inicio tarjetas y acentos UAZ + Cafetería */
+.inicio-menu-panel.inicio-tarjeta-enlace {background:var(--cafe-naranja-suave);border-color:#f2c9a8}
+.inicio-tarjeta-enlace .inicio-historial-texto h2::after {background:var(--cafe-naranja)}
+@media(hover:hover){
+  .inicio-tarjeta-enlace:hover{background:#f5f7fb;border-color:var(--uaz-azul);box-shadow:0 6px 20px #011f3b14}
+  .inicio-menu-panel.inicio-tarjeta-enlace:hover{background:#ffe6d3;border-color:var(--cafe-naranja)}
+}
+
+/* Carrito y Resumen */
+.ticket-compra.resumen-carrito {border-color:var(--borde)}
+.resumen-cabecera {background:#ebf0f6;border-bottom-color:var(--borde)}
+.resumen-institucion {color:var(--uaz-azul-claro);font-weight:700}
+.resumen-carrito .ticket-total {background:var(--uaz-azul);border-bottom:3px solid var(--uaz-oro)}
+.resumen-carrito .ticket-total>strong {color:var(--uaz-oro-claro)}
+.producto-precio {background:var(--cafe-naranja);color:#ffffff}
+.carrito-contador {background:var(--cafe-naranja);color:#ffffff}
+.encabezado-pedido::after {background:var(--uaz-oro)}
+.paso-actual .paso-numero {border-color:var(--uaz-azul);background:var(--uaz-azul);color:var(--uaz-oro-claro)}
+.paso-completo .paso-numero {background:#e7edf5;border-color:#a3b4c9;color:var(--uaz-azul)}
+.historial-ticket-cabecera {background:#ebf0f6}
+.historial-ticket-cabecera::before {background:var(--uaz-oro)}
+.historial-linea::before {background:var(--cafe-naranja)}
+.detalle-total {background:var(--uaz-oro-suave);border-left-color:var(--uaz-oro)}
+
+@media(max-width:40rem){
+  .marca-logo{width:2.1rem;height:2.1rem}
+  .marca-subtitulo{font-size:.52rem}
+  .marca-titulo{font-size:1.1rem}
+  .inicio-alianza-banner{padding:.9rem 1rem;justify-content:center;text-align:center}
+  .alianza-uaz-banner{height:2.2rem}
+  .bienvenida-uaz-banner{height:2.3rem}
+}

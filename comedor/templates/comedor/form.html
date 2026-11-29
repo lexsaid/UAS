@@ -28,6 +28,19 @@
         {% include "comedor/_errores.html" with campo=form.nombre %}
       </div>
 
+      <div class="campo campo-categoria">
+        <span class="campo-titulo">{{ form.categoria.label }}</span>
+        <div class="categoria-selector" role="radiogroup" aria-label="Categoría del producto">
+          {% for radio in form.categoria %}
+            <label class="categoria-opcion">
+              {{ radio.tag }}
+              <span>{{ radio.choice_label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+        {% include "comedor/_errores.html" with campo=form.categoria %}
+      </div>
+
       <div class="campo campo-foto">
         <span class="campo-titulo">{{ form.imagen.label }}</span>
         <label class="dropzone{% if comida and comida.imagen %} tiene-foto{% endif %}" for="{{ form.imagen.id_for_label }}" data-dropzone>
@@ -93,6 +106,7 @@
           <svg class="icono icono-grande" data-prev-foto-vacio aria-hidden="true"><use href="#i-camara"></use></svg>
         </div>
         <div class="plato-cuerpo">
+          <span class="badge-categoria badge-cat-comida" data-prev-categoria>Comidas</span>
           <h2 class="plato-nombre es-placeholder" data-prev-nombre>Nombre de la comida</h2>
           <ul class="chips chips-lectura" data-prev-chips></ul>
         </div>

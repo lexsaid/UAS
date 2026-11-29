@@ -1,17 +1,24 @@
 {% extends "comedor/base_comedor.html" %}
+{% load static %}
 
-{% block title %}Inicio · Comedor{% endblock %}
+{% block title %}Inicio · Cafetería D'LYCRIS BN{% endblock %}
 {% block titulo_pagina %}Inicio{% endblock %}
 
 {% block content %}
-  <p class="resumen-dia">
-    {% if total_comidas %}
-      Hay <strong>{{ total_comidas }} {% if total_comidas == 1 %}comida{% else %}comidas{% endif %}</strong>
-      guardadas en el menú del comedor.
-    {% else %}
-      Todavía no hay comidas guardadas en el menú del comedor.
-    {% endif %}
-  </p>
+  <section class="cafeteria-hero">
+    <img class="cafeteria-hero-logo" src="{% static 'img/cafeteria-logo.png' %}" alt="Logo Cafetería D'LYCRIS BN">
+    <div class="cafeteria-hero-texto">
+      <span class="cafeteria-kicker">CAFETERÍA D'LYCRIS BN · PANEL DEL COMEDOR</span>
+      <p class="resumen-dia">
+        {% if total_comidas %}
+          Hay <strong>{{ total_comidas }} {% if total_comidas == 1 %}producto{% else %}productos{% endif %}</strong>
+          en el menú ({{ total_platos }} {% if total_platos == 1 %}comida{% else %}comidas{% endif %} y {{ total_bebidas }} {% if total_bebidas == 1 %}bebida{% else %}bebidas{% endif %}).
+        {% else %}
+          Todavía no hay productos guardados en el menú del comedor.
+        {% endif %}
+      </p>
+    </div>
+  </section>
 
   <ul class="accesos">
     <li>
@@ -19,7 +26,7 @@
         <span class="acceso-icono" aria-hidden="true"><svg class="icono"><use href="#i-cubiertos"></use></svg></span>
         <span class="acceso-cuerpo">
           <span class="acceso-titulo">Ver comedor</span>
-          <span class="acceso-texto">Revisa, edita o elimina las comidas guardadas.</span>
+          <span class="acceso-texto">Revisa, edita o elimina comidas y bebidas por categoría.</span>
         </span>
         {% if total_comidas %}<span class="etiqueta">{{ total_comidas }} en el menú</span>{% endif %}
       </a>
@@ -28,8 +35,8 @@
       <a class="acceso" href="{% url 'comedor:agregar' %}">
         <span class="acceso-icono" aria-hidden="true"><svg class="icono"><use href="#i-mas"></use></svg></span>
         <span class="acceso-cuerpo">
-          <span class="acceso-titulo">Agregar comida</span>
-          <span class="acceso-texto">Suma una comida al menú permanente.</span>
+          <span class="acceso-titulo">Agregar al menú</span>
+          <span class="acceso-texto">Suma una nueva comida o bebida al menú permanente.</span>
         </span>
       </a>
     </li>

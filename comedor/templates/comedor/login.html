@@ -1,28 +1,23 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Entrar al comedor{% endblock %}
+{% block title %}Entrar al comedor · Cafetería D'LYCRIS BN{% endblock %}
 {% block extra_head %}
-  <link rel="stylesheet" href="{% static 'comedor/comedor.css' %}">
+  <link rel="icon" href="{% static 'img/cafeteria-logo.png' %}">
+  <link rel="stylesheet" href="{% static 'comedor/comedor.css' %}?v=20261129-cafeteria">
   <script src="{% static 'comedor/login.js' %}" defer></script>
 {% endblock %}
 {% block body_class %}pagina-login{% if form.errors %} con-error{% endif %}{% endblock %}
 
 {% block content %}
   <section class="login-pizarra">
-    {# Dibujos como hechos con gis: cada trazo se dibuja solo al cargar la página #}
-    <svg class="login-arte tiza" viewBox="0 0 120 84" aria-hidden="true" fill="none" stroke="currentColor"
-         stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-      <circle pathLength="1" style="--i:0" cx="60" cy="48" r="26"/>
-      <circle pathLength="1" style="--i:1" cx="60" cy="48" r="17"/>
-      <path pathLength="1" style="--i:2" d="M17 24v12a5 5 0 0 0 10 0V24M22 41v32"/>
-      <path pathLength="1" style="--i:3" d="M103 73V24c-7 4-9 14-9 24h9"/>
-      <path pathLength="1" style="--i:4" d="M52 8c-3 3 3 5 0 9"/>
-      <path pathLength="1" style="--i:5" d="M63 5c-3 3 3 5 0 9"/>
-    </svg>
+    <div class="login-marca-cafeteria">
+      <img class="login-logo-cafeteria" src="{% static 'img/cafeteria-logo.png' %}" alt="Logo Cafetería D'LYCRIS BN">
+      <span class="login-badge-cafeteria">MENÚ ESCOLAR</span>
+    </div>
 
-    <h1>Comedor</h1>
-    <p><span data-saludo>Hola</span>. Administra el menú del día y los pedidos de los lonches.</p>
+    <h1>Cafetería D'LYCRIS BN</h1>
+    <p><span data-saludo>Hola</span>. Administra el menú del día (comidas y bebidas), pedidos y entregas.</p>
 
     {% include "_alimentos_login.html" %}
   </section>

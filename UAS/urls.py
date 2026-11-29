@@ -18,8 +18,10 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from django.views.generic import RedirectView
 
 urlpatterns = [
+    path('', RedirectView.as_view(pattern_name='alumnos:login', permanent=False), name='inicio'),
     path('alumnos/', include('alumnos.urls')),
     path('admin/', admin.site.urls),
     path('comedor/', include('comedor.urls')),

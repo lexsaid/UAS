@@ -1,10 +1,20 @@
 {% extends "alumnos/base_alumnos.html" %}
 {% load static %}
-{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'alumnos/cuenta_regresiva.css' %}?v=4"><script src="{% static 'alumnos/cuenta_regresiva.js' %}?v=2" defer></script>{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'alumnos/cuenta_regresiva.css' %}?v=20261129-uaz"><script src="{% static 'alumnos/cuenta_regresiva.js' %}?v=2" defer></script>{% endblock %}
 {% block title %}Inicio · Alumnos{% endblock %}
 {% block body_class %}pagina-tienda pagina-inicio{% endblock %}
 {% block content %}
 <h1 class="sr-only">Inicio</h1>
+<section class="inicio-alianza-banner" aria-label="Identidad UAZ y Cafetería D'LYCRIS BN">
+  <img class="alianza-uaz-banner" src="{% static 'img/uaz-banner-blanco.png' %}" alt="Universidad Autónoma de Zacatecas">
+  <div class="alianza-cafeteria">
+    <img class="alianza-cafeteria-logo" src="{% static 'img/cafeteria-logo.png' %}" alt="Cafetería D'LYCRIS BN">
+    <div class="alianza-cafeteria-texto">
+      <span>SERVICIO ESCOLAR</span>
+      <strong>Cafetería D'LYCRIS BN · UAZ</strong>
+    </div>
+  </div>
+</section>
 <section class="inicio-horario-unificado" aria-labelledby="titulo-horario">
   <div class="inicio-horario-datos">
     <h2 id="titulo-horario">Horario de pedidos</h2>

@@ -58,7 +58,19 @@ class HorarioPedidos(models.Model):
 class Comida(models.Model):
     """Una comida guardada de forma permanente en el menú del comedor."""
 
+    CATEGORIA_COMIDA = 'comida'
+    CATEGORIA_BEBIDA = 'bebida'
+    CATEGORIAS = [
+        (CATEGORIA_COMIDA, 'Comidas'),
+        (CATEGORIA_BEBIDA, 'Bebidas'),
+    ]
+
     nombre = models.CharField(max_length=100)
+    categoria = models.CharField(
+        max_length=20,
+        choices=CATEGORIAS,
+        default=CATEGORIA_COMIDA,
+    )
     ingredientes = models.TextField()
     precio = models.DecimalField(
         max_digits=8,

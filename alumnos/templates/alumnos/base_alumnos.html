@@ -1,13 +1,23 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Alumnos · Comedor UAS{% endblock %}
+{% block title %}Alumnos · UAZ · Cafetería D'LYCRIS BN{% endblock %}
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'alumnos/alumnos.css' %}?v=20261113-inicio-claro">
+<link rel="icon" href="{% static 'img/uaz-sello-azul.jpg' %}">
+<link rel="stylesheet" href="{% static 'alumnos/alumnos.css' %}?v=20261129-uaz-cafeteria">
 {% endblock %}
 {% block header %}
 <header class="alumnos-cabecera">
   {% if request.user.is_authenticated and request.user.alumno and not request.user.is_staff %}
-  <a class="marca" href="{% url 'alumnos:inicio' %}"><span class="alumnos-logo-cubiertos" aria-hidden="true"><svg class="icono" viewBox="0 0 24 24" focusable="false"><path d="M6 3v6a2.5 2.5 0 0 0 5 0V3M8.5 3v18M17 21V3c-2.6 1.4-3.5 4.4-3.5 8H17"/></svg></span><div class="marca-titulo">{% block titulo_barra %}Inicio{% endblock %}</div></a>
+  <a class="marca" href="{% url 'alumnos:inicio' %}">
+    <span class="marca-logos" aria-hidden="true">
+      <img class="marca-logo marca-logo-uaz" src="{% static 'img/uaz-sello-azul.jpg' %}" alt="">
+      <img class="marca-logo marca-logo-cafe" src="{% static 'img/cafeteria-logo.png' %}" alt="">
+    </span>
+    <div class="marca-identidad">
+      <span class="marca-subtitulo">UAZ · CAFETERÍA D'LYCRIS BN</span>
+      <div class="marca-titulo">{% block titulo_barra %}Inicio{% endblock %}</div>
+    </div>
+  </a>
   <div class="cabecera-cuenta">
     <div class="usuario-resumen">
       {% if request.user.alumno.foto %}
@@ -27,7 +37,16 @@
     </details>
   </div>
   {% else %}
-  <a class="marca" href="{% url 'alumnos:login' %}"><span class="alumnos-logo-cubiertos" aria-hidden="true"><svg class="icono" viewBox="0 0 24 24" focusable="false"><path d="M6 3v6a2.5 2.5 0 0 0 5 0V3M8.5 3v18M17 21V3c-2.6 1.4-3.5 4.4-3.5 8H17"/></svg></span><div class="marca-titulo">Comedor <span>UAS · UAZ</span></div></a>
+  <a class="marca" href="{% url 'alumnos:login' %}">
+    <span class="marca-logos" aria-hidden="true">
+      <img class="marca-logo marca-logo-uaz" src="{% static 'img/uaz-sello-azul.jpg' %}" alt="">
+      <img class="marca-logo marca-logo-cafe" src="{% static 'img/cafeteria-logo.png' %}" alt="">
+    </span>
+    <div class="marca-identidad">
+      <span class="marca-subtitulo">CAFETERÍA D'LYCRIS BN</span>
+      <div class="marca-titulo">Comedor <span>UAZ</span></div>
+    </div>
+  </a>
   {% endif %}
 </header>
 {% endblock %}

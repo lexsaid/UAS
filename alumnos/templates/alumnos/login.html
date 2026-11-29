@@ -5,10 +5,14 @@
 {% block body_class %}alumnos-acceso{% endblock %}
 {% block content %}
 <section class="pizarra bienvenida">
-  <p class="sobretexto firma-institucion"><span aria-hidden="true"></span>UAS · UAZ<span aria-hidden="true"></span></p>
+  <div class="bienvenida-logos">
+    <img class="bienvenida-uaz-banner" src="{% static 'img/uaz-banner-blanco.png' %}" alt="Universidad Autónoma de Zacatecas Francisco García Salinas">
+    <img class="bienvenida-cafeteria-logo" src="{% static 'img/cafeteria-logo.png' %}" alt="Logo Cafetería D'LYCRIS BN">
+  </div>
+  <p class="sobretexto firma-institucion"><span aria-hidden="true"></span>UAZ · CAFETERÍA D'LYCRIS BN<span aria-hidden="true"></span></p>
   <h1>Comedor</h1>
   <h2 class="saludo-login">¡Qué gusto verte!</h2>
-  <p>Consulta las comidas del comedor de la Unidad Académica de Secundaria.</p>
+  <p>Consulta el menú de Cafetería D'LYCRIS BN en la Unidad Académica de Secundaria de la UAZ.</p>
   {% include "_alimentos_login.html" %}
 </section>
 <section class="tarjeta">

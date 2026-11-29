@@ -2,7 +2,8 @@
 {% load static %}
 
 {% block extra_head %}
-  <link rel="stylesheet" href="{% static 'comedor/comedor.css' %}">
+  <link rel="icon" href="{% static 'img/cafeteria-logo.png' %}">
+  <link rel="stylesheet" href="{% static 'comedor/comedor.css' %}?v=20261129-cafeteria">
 {% endblock %}
 
 {% block header %}
@@ -20,18 +21,22 @@
   </svg>
 
   <header class="cabecera">
-    <div class="cabecera-marca">
-      <span class="cabecera-icono" aria-hidden="true"><svg class="icono"><use href="#i-cubiertos"></use></svg></span>
-      <h1 class="cabecera-titulo">{% block titulo_pagina %}Comedor{% endblock %}</h1>
-    </div>
+    <a class="cabecera-marca" href="{% url 'comedor:inicio' %}">
+      <img class="cabecera-logo-cafeteria" src="{% static 'img/cafeteria-logo.png' %}" alt="Logo Cafetería D'LYCRIS BN">
+      <div class="cabecera-identidad">
+        <span class="cabecera-submarca">CAFETERÍA D'LYCRIS BN</span>
+        <h1 class="cabecera-titulo">{% block titulo_pagina %}Comedor{% endblock %}</h1>
+      </div>
+    </a>
 
     <details class="nav-desplegable">
       <summary aria-label="Abrir navegación"><span class="hamburguesa" aria-hidden="true"></span></summary>
       <nav class="nav-panel" aria-label="Navegación del comedor">
         <a href="{% url 'comedor:inicio' %}">Inicio</a>
         <a href="{% url 'comedor:lista' %}">Ver comedor</a>
-        <a href="{% url 'comedor:agregar' %}">Agregar comida</a>
+        <a href="{% url 'comedor:agregar' %}">Agregar al menú</a>
         <a href="{% url 'comedor:lista_pedidos' %}">Solicitudes de comida</a>
+        <a href="{% url 'comedor:pedidos_aceptados' %}">Pedidos aceptados</a>
         <a href="{% url 'comedor:configuracion' %}">Configuración</a>
         <form method="post" action="{% url 'comedor:salir' %}">
           {% csrf_token %}

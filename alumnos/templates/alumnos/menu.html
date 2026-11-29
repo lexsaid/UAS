@@ -3,7 +3,7 @@
 {% block title %}Menú · Alumnos{% endblock %}
 {% block titulo_barra %}Menú{% endblock %}
 {% block body_class %}pagina-tienda pagina-menu{% endblock %}
-{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'alumnos/menu.css' %}?v=4"><script src="{% static 'alumnos/carrito.js' %}?v=2" defer></script>{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'alumnos/menu.css' %}?v=20261129-uaz"><script src="{% static 'alumnos/carrito.js' %}?v=2" defer></script>{% endblock %}
 {% block content %}
 {% with titulo='Nuestro menú' descripcion='Elige tus favoritos. Nosotros los preparamos.' paso='01' etapa='ELIGE TUS ALIMENTOS' %}
 <section class="encabezado-pedido encabezado-con-pasos encabezado-solo-pasos">
@@ -34,6 +34,13 @@
 </section>
 {% endwith %}
 <div class="menu-catalogo-intro"><div><h2>¿Qué se te antoja?</h2><p>Arma tu lonche, a tu gusto.</p></div><span>{{ comidas|length }} {% if comidas|length == 1 %}opción{% else %}opciones{% endif %}</span></div>
+{% if total_todas %}
+<nav class="menu-categorias-tabs" aria-label="Filtrar menú por categoría">
+  <a class="menu-categoria-tab{% if not categoria_activa %} activa{% endif %}" href="{% url 'alumnos:menu' %}">Todo ({{ total_todas }})</a>
+  <a class="menu-categoria-tab{% if categoria_activa == 'comida' %} activa{% endif %}" href="{% url 'alumnos:menu' %}?categoria=comida">Comidas ({{ platos|length }})</a>
+  <a class="menu-categoria-tab{% if categoria_activa == 'bebida' %} activa{% endif %}" href="{% url 'alumnos:menu' %}?categoria=bebida">Bebidas ({{ bebidas|length }})</a>
+</nav>
+{% endif %}
 <p class="menu-nota">Cada clic agrega una unidad. Puedes ajustar las cantidades en tu carrito.</p>
 <div class="tienda-aviso" data-carrito-aviso role="status" aria-live="polite" hidden></div>
 <ul class="catalogo-comidas">
@@ -56,7 +63,10 @@
     </div>
     <div class="producto-info">
     <div class="menu-producto-detalles">
-      <div class="menu-producto-titulo"><h3>{{ comida.nombre }}</h3></div>
+      <div class="menu-producto-titulo">
+        <span class="menu-categoria-badge {% if comida.categoria == 'bebida' %}es-bebida{% endif %}">{{ comida.get_categoria_display }}</span>
+        <h3>{{ comida.nombre }}</h3>
+      </div>
       <div class="menu-producto-ingredientes"><p class="producto-subtitulo">INGREDIENTES</p><ul class="ingredientes">{% for ingrediente in comida.ingredientes_lista %}<li>{{ ingrediente }}</li>{% endfor %}</ul></div>
     </div>
     <div class="producto-pie">

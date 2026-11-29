@@ -64,18 +64,27 @@ class LoginComedorForm(AuthenticationForm):
 
 
 class ComidaForm(forms.ModelForm):
+    categoria = forms.ChoiceField(
+        label='Categoría',
+        choices=Comida.CATEGORIAS,
+        required=False,
+        initial=Comida.CATEGORIA_COMIDA,
+        widget=forms.RadioSelect(attrs={'class': 'categoria-radio'}),
+    )
+
     class Meta:
         model = Comida
-        fields = ['nombre', 'ingredientes', 'precio', 'imagen']
+        fields = ['nombre', 'categoria', 'ingredientes', 'precio', 'imagen']
         labels = {
-            'nombre': 'Nombre de la comida',
+            'nombre': 'Nombre del producto',
+            'categoria': 'Categoría',
             'ingredientes': 'Ingredientes',
             'precio': 'Precio',
             'imagen': 'Foto',
         }
         widgets = {
             'nombre': forms.TextInput(attrs={
-                'placeholder': 'Ej. Enchiladas verdes', 'autocomplete': 'off',
+                'placeholder': 'Ej. Enchiladas verdes o Frappe', 'autocomplete': 'off',
             }),
             # Con JavaScript se maneja como etiquetas; sin JavaScript queda como texto (uno por línea).
             'ingredientes': forms.Textarea(attrs={'rows': 4}),
@@ -87,6 +96,12 @@ class ComidaForm(forms.ModelForm):
         error_messages = {
             'ingredientes': {'required': 'Agrega al menos un ingrediente.'},
         }
+
+    def clean_categoria(self):
+        valor = self.cleaned_data.get('categoria')
+        if not valor:
+            return self.instance.categoria if self.instance.pk else Comida.CATEGORIA_COMIDA
+        return valor
 
     def clean_ingredientes(self):
         """Guarda los ingredientes limpios, uno por línea y sin repetidos."""

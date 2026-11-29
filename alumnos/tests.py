@@ -39,10 +39,15 @@ class AlumnosTests(TestCase):
         return dict(dict(nombre='María José', apellido_paterno='Muñoz', apellido_materno='Pérez', correo='alumna@example.com', matricula='00123456', password='Arbol!Luna-92verde', confirmar_password='Arbol!Luna-92verde'), **cambios)
 
     def registrar(self, **cambios):
+        if 'foto' not in cambios:
+            cambios['foto'] = foto()
         return self.client.post(reverse('alumnos:registro'), self.datos(**cambios))
 
     def entrar(self):
         return self.client.post(reverse('alumnos:login'), {'correo': 'ALUMNA@example.com', 'password': self.datos()['password'], 'next': 'https://example.org'})
+
+    def test_raiz_redirige_al_login_de_alumnos(self):
+        self.assertRedirects(self.client.get('/'), reverse('alumnos:login'))
 
     def test_registro_persistente_sin_sesion(self):
         self.assertRedirects(self.registrar(foto=foto(), correo='ALUMNA@EXAMPLE.COM', nombre=' María  José '), reverse('alumnos:login'))
@@ -55,6 +60,16 @@ class AlumnosTests(TestCase):
         self.assertFalse(alumno.usuario.is_staff)
         self.assertNotEqual(alumno.usuario.password, self.datos()['password'])
         self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_foto_obligatoria_al_registrarse(self):
+        usuarios_iniciales = get_user_model().objects.count()
+        response = self.client.post(reverse('alumnos:registro'), self.datos())
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('foto', response.context['form'].errors)
+        self.assertContains(response, 'Todos los campos son obligatorios excepto el apellido materno.')
+        self.assertIn('required', str(response.context['form']['foto']))
+        self.assertFalse(Alumno.objects.exists())
+        self.assertEqual(get_user_model().objects.count(), usuarios_iniciales)
 
     def test_cancelar_no_guarda(self):
         response = self.client.get(reverse('alumnos:registro'))
@@ -96,7 +111,7 @@ class AlumnosTests(TestCase):
         form = RegistroAlumnoForm(self.datos(), {'foto': archivo})
         self.assertFalse(form.is_valid())
         self.assertIn('foto', form.errors)
-        self.assertEqual(self.registrar(apellido_materno='').status_code, 302)
+        self.assertEqual(self.registrar(apellido_materno='', foto=foto()).status_code, 302)
 
     def test_duplicados_normalizados(self):
         self.registrar(matricula='00123456')
@@ -110,7 +125,7 @@ class AlumnosTests(TestCase):
             self.assertContains(self.registrar(), 'El correo o la matrícula ya se registraron.')
 
     def test_transaccion_revierte_cuenta(self):
-        form = RegistroAlumnoForm(self.datos())
+        form = RegistroAlumnoForm(self.datos(), {'foto': foto()})
         self.assertTrue(form.is_valid())
         inicial = get_user_model().objects.count()
         with patch.object(Alumno, 'save', side_effect=IntegrityError):
@@ -185,7 +200,10 @@ class AlumnosTests(TestCase):
     def test_password_permite_comunes_y_similares(self):
         for password in ('password', 'alumna@example.com'):
             with self.subTest(password=password):
-                form = RegistroAlumnoForm(self.datos(password=password, confirmar_password=password))
+                form = RegistroAlumnoForm(
+                    self.datos(password=password, confirmar_password=password),
+                    {'foto': foto()},
+                )
                 self.assertTrue(form.is_valid(), form.errors)
 
     def test_password_rechaza_corta_y_solo_numeros(self):
@@ -312,6 +330,45 @@ class AlumnosTests(TestCase):
         self.assertContains(self.client.get(response.url), 'Tacos')
         self.assertContains(self.client.get(reverse('alumnos:historial')), compra.folio)
         self.assertEqual(self.client.get(f'/alumnos/compra/{compra.numero}/comprobante/').status_code, 404)
+
+    def test_folios_son_consecutivos_por_fecha_de_servicio(self):
+        from datetime import timedelta
+
+        comida = self.preparar_carrito()
+        self.client.post(reverse('alumnos:agregar_carrito', args=[comida.pk]))
+        datos = self.client.get(reverse('alumnos:confirmar_compra')).context['form'].initial
+        payload = {'numero': str(datos['numero']), 'resumen': datos['resumen'], 'comprobante': foto()}
+        self.client.post(reverse('alumnos:confirmar_compra'), payload)
+        primer_pedido = Compra.objects.get()
+
+        self.client.post(reverse('alumnos:agregar_carrito', args=[comida.pk]))
+        datos = self.client.get(reverse('alumnos:confirmar_compra')).context['form'].initial
+        payload = {'numero': str(datos['numero']), 'resumen': datos['resumen'], 'comprobante': foto()}
+        self.client.post(reverse('alumnos:confirmar_compra'), payload)
+        segundo_pedido = Compra.objects.exclude(pk=primer_pedido.pk).get()
+
+        self.assertEqual(segundo_pedido.fecha_servicio, primer_pedido.fecha_servicio)
+        self.assertEqual((primer_pedido.numero_dia, segundo_pedido.numero_dia), (1, 2))
+        self.assertEqual(primer_pedido.folio, f'UAS-{primer_pedido.fecha_servicio:%Y%m%d}-001')
+        self.assertEqual(segundo_pedido.folio, f'UAS-{segundo_pedido.fecha_servicio:%Y%m%d}-002')
+
+        from alumnos.models import Alumno
+        otra_fecha = primer_pedido.fecha_servicio + timedelta(days=1)
+        otro_alumno = Alumno.objects.create(
+            usuario=get_user_model().objects.create_user('otro-folio'),
+            nombre='Otro',
+            apellido_paterno='Alumno',
+            correo='otro-folio@example.test',
+            matricula='87654321',
+        )
+        nuevo_dia = Compra.objects.create(
+            alumno=otro_alumno,
+            alimentos=[],
+            total='0.00',
+            comprobante='otro-dia.png',
+            fecha_servicio=otra_fecha,
+        )
+        self.assertEqual(nuevo_dia.numero_dia, 1)
 
     def test_confirmar_fuera_del_horario_conserva_carrito(self):
         _, datos = self.preparar_confirmacion()
@@ -575,3 +632,31 @@ class CuentaRegresivaTests(TestCase):
         self.assertContains(respuesta, 'inicio-horario-unificado', count=1)
         self.assertLess(contenido.index('Horario de pedidos'), contenido.index('data-cuenta-pedidos'))
         self.assertLess(contenido.index('data-cuenta-pedidos'), contenido.index('Ver Menú'))
+
+    def test_logos_uaz_cafeteria_y_categorias_menu_alumnos(self):
+        login_resp = self.client.get(reverse('alumnos:login'))
+        self.assertContains(login_resp, 'img/uaz-banner-blanco.png')
+        self.assertContains(login_resp, 'img/uaz-sello-azul.jpg')
+        self.assertContains(login_resp, 'img/cafeteria-logo.png')
+
+        usuario = get_user_model().objects.create_user('logos-alumno')
+        Alumno.objects.create(
+            usuario=usuario, nombre='Sofía', apellido_paterno='Díaz',
+            correo='sofia@example.test', matricula='11223344',
+        )
+        self.client.force_login(usuario)
+
+        inicio_resp = self.client.get(reverse('alumnos:inicio'))
+        self.assertContains(inicio_resp, 'img/uaz-banner-blanco.png')
+        self.assertContains(inicio_resp, 'img/cafeteria-logo.png')
+
+        Comida.objects.create(nombre='Mollete', categoria=Comida.CATEGORIA_COMIDA, ingredientes='Pan, queso', precio='25.00', imagen=foto())
+        Comida.objects.create(nombre='Malteada', categoria=Comida.CATEGORIA_BEBIDA, ingredientes='Leche, helado', precio='25.00', imagen=foto())
+
+        menu_comida = self.client.get(reverse('alumnos:menu'), {'categoria': 'comida'})
+        self.assertContains(menu_comida, 'Mollete')
+        self.assertNotContains(menu_comida, 'Malteada')
+
+        menu_bebida = self.client.get(reverse('alumnos:menu'), {'categoria': 'bebida'})
+        self.assertContains(menu_bebida, 'Malteada')
+        self.assertNotContains(menu_bebida, 'Mollete')

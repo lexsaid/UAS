@@ -1,0 +1,267 @@
+{% extends "comedor/base_comedor.html" %}
+
+{% block title %}Pedidos aceptados · Cafetería D'LYCRIS BN{% endblock %}
+{% block titulo_pagina %}Pedidos aceptados{% endblock %}
+
+{% block content %}
+<style>
+  .aceptados-cabecera { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem; }
+  .aceptados-volver { display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.5rem; color: var(--pizarra); font-weight: 700; text-decoration: none; }
+  .aceptados-volver:hover { color: #e86f1a; text-decoration: underline; }
+  .aceptados-subtitulo { margin: 0.25rem 0 0; color: var(--tinta-suave); }
+  .aceptados-subtitulo.es-hoy { color: #b85109; font-weight: 600; }
+  .selector-fecha { display: flex; align-items: center; gap: 0.5rem; }
+  .selector-fecha select { padding: 0.5rem; border-radius: 8px; border: 1.5px solid var(--borde-campo); background: var(--papel); color: var(--tinta); }
+
+  /* Barra de búsqueda y filtro */
+  .busqueda-pedidos { display: flex; align-items: center; flex-wrap: wrap; gap: 0.65rem; margin-bottom: 1.25rem; padding: 0.85rem 1rem; background: var(--papel); border: 1.5px solid var(--borde); border-radius: 12px; }
+  .busqueda-pedidos input[type="search"] { flex: 1; min-width: 180px; padding: 0.55rem 0.85rem; border-radius: 8px; border: 1.5px solid var(--borde-campo); background: var(--fondo); color: var(--tinta); font: inherit; }
+  .busqueda-pedidos input[type="search"]::placeholder { color: var(--tinta-suave); }
+  .busqueda-pedidos select.filtro-apellido { padding: 0.55rem 0.85rem; border-radius: 8px; border: 1.5px solid var(--borde-campo); background: var(--fondo); color: var(--tinta); font: inherit; }
+  .busqueda-pedidos .btn-buscar { padding: 0.55rem 1rem; border-radius: 8px; border: 1.5px solid var(--pizarra); background: var(--pizarra); color: var(--tiza); font: inherit; font-weight: 700; cursor: pointer; }
+  .busqueda-pedidos .btn-buscar:hover { background: var(--pizarra-clara); }
+  .busqueda-pedidos .btn-limpiar { padding: 0.55rem 0.85rem; border-radius: 8px; border: 1.5px solid var(--borde-campo); background: transparent; color: var(--pizarra); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .busqueda-pedidos .btn-limpiar:hover { background: var(--fondo); }
+  .busqueda-resultados { margin-bottom: 1rem; color: var(--tinta-suave); font-size: 0.95rem; }
+
+  .entrega-seccion { margin-top: 1.5rem; }
+  .entrega-seccion-titulo { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.85rem; padding-bottom: 0.45rem; border-bottom: 2px solid var(--borde); font-size: 1.25rem; color: var(--pizarra); }
+  .entrega-conteo { display: inline-grid; place-items: center; min-width: 1.8rem; height: 1.8rem; padding: 0 0.45rem; border-radius: 999px; font-family: var(--sans); font-size: 0.85rem; font-weight: 800; }
+  .conteo-pendiente { background: #e86f1a; color: #fff; }
+  .conteo-entregado { background: #141414; color: #fff; }
+
+  .lista-aceptados { display: grid; gap: 0.9rem; }
+  .tarjeta-aceptado { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; padding: 1.2rem; background: var(--papel); border: 1.5px solid var(--borde); border-radius: 14px; }
+  .tarjeta-aceptado.es-entregado { background: #fbfaf8; border-color: #dcd5cc; }
+
+  .aceptado-alumno { display: flex; align-items: center; gap: 0.85rem; margin-bottom: 0.6rem; }
+  .aceptado-foto { width: 3.25rem; height: 3.25rem; border-radius: 50%; object-fit: cover; border: 2px solid #e86f1a; flex: none; background: #efe9e1; }
+  .aceptado-foto-vacia { display: grid; place-items: center; font-weight: 800; color: var(--pizarra); font-family: var(--serif); font-size: 1.2rem; }
+  .aceptado-folio { font-weight: 800; color: var(--pizarra); font-size: 1.05rem; }
+  .aceptado-hora { color: var(--tinta-suave); font-size: 0.9rem; margin-left: 0.4rem; }
+  .aceptado-items { margin: 0.5rem 0; padding-left: 1.2rem; }
+  .aceptado-total { margin: 0.35rem 0 0; font-weight: 700; }
+
+  .aceptado-controles { display: flex; flex-direction: column; align-items: flex-end; gap: 0.6rem; margin-left: auto; min-width: 16rem; max-width: 19rem; }
+  .estado-entrega { padding: 0.3rem 0.8rem; border-radius: 999px; font-size: 0.85rem; font-weight: 800; }
+  .estado-sin-entregar { background: #fff1e6; color: #b85109; border: 1px solid #f2b78a; }
+  .estado-entregado { background: #141414; color: #ffffff; }
+
+  .form-entrega { width: 100%; display: flex; flex-direction: column; align-items: flex-end; gap: 0.55rem; margin: 0; }
+  .btn-entregar { width: 100%; padding: 0.55rem 1.05rem; border: 1.5px solid #e86f1a; border-radius: 8px; background: #e86f1a; color: #fff; font: inherit; font-weight: 700; text-align: center; cursor: pointer; }
+  .btn-entregar:hover { background: #cf5e0e; border-color: #cf5e0e; }
+  .btn-entregar:disabled { background: #ccc; border-color: #ccc; cursor: not-allowed; }
+  .btn-revertir { padding: 0.45rem 0.9rem; border: 1.5px solid var(--borde-campo); border-radius: 8px; background: transparent; color: var(--pizarra); font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+  .btn-revertir:hover { background: var(--fondo); }
+  .btn-detalles-sec { color: var(--pizarra); font-weight: 700; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; }
+  .sin-registros { padding: 1.25rem; border: 1.5px dashed var(--borde); border-radius: 12px; color: var(--tinta-suave); background: var(--papel); text-align: center; }
+
+  /* Firma de recibido */
+  .firma-grupo { width: 100%; display: flex; flex-direction: column; gap: 0.35rem; }
+  .firma-grupo label { font-size: 0.85rem; font-weight: 700; color: var(--pizarra); text-align: right; }
+  .firma-grupo input[type="file"] { width: 100%; max-width: 100%; box-sizing: border-box; padding: 0.4rem; border: 1.5px dashed var(--borde-campo); border-radius: 8px; background: var(--fondo); font-size: 0.82rem; }
+  .firma-miniatura { max-width: 100px; max-height: 60px; border-radius: 6px; border: 1px solid var(--borde-campo); margin-top: 0.25rem; }
+
+  @media (max-width: 36rem) {
+    .aceptado-controles { width: 100%; max-width: none; align-items: stretch; }
+    .aceptado-controles .estado-entrega { align-self: flex-start; }
+    .form-entrega { align-items: stretch; }
+    .firma-grupo label { text-align: left; }
+  }
+</style>
+
+<a class="aceptados-volver" href="{% url 'comedor:lista_pedidos' %}?fecha={{ fecha_consulta|date:'Y-m-d' }}">
+  <svg class="icono" aria-hidden="true"><use href="#i-atras"></use></svg> Volver a solicitudes de comida
+</a>
+
+<div class="aceptados-cabecera">
+  <div>
+    <h2>Pedidos aceptados del {{ fecha_consulta|date:"d/m/Y" }}</h2>
+    {% if es_hoy %}
+      <p class="aceptados-subtitulo es-hoy">Tanda actual: marca como entregados los pedidos conforme los recojan los alumnos.</p>
+    {% else %}
+      <p class="aceptados-subtitulo">Historial de un día pasado: puedes continuar marcando los pedidos como entregados.</p>
+    {% endif %}
+  </div>
+
+  <form method="get" class="selector-fecha">
+    <input type="hidden" name="estado" value="{{ estado_filtro }}">
+    <label for="fecha-aceptados"><strong>Consultar tanda:</strong></label>
+    <select name="fecha" id="fecha-aceptados" onchange="this.form.submit()">
+      <option value="{{ hoy|date:'Y-m-d' }}" {% if es_hoy %}selected{% endif %}>Tanda actual ({{ hoy|date:"d/m/Y" }})</option>
+      {% for f in fechas_historial %}
+        {% if f != hoy %}
+          <option value="{{ f|date:'Y-m-d' }}" {% if fecha_consulta == f %}selected{% endif %}>
+            Lonches del {{ f|date:"d/m/Y" }} (Historial)
+          </option>
+        {% endif %}
+      {% endfor %}
+    </select>
+    <noscript><button type="submit">Ver</button></noscript>
+  </form>
+</div>
+
+<!-- Barra de búsqueda y filtro por apellido -->
+<form method="get" class="busqueda-pedidos" aria-label="Buscar pedidos aceptados">
+  <input type="hidden" name="fecha" value="{{ fecha_consulta|date:'Y-m-d' }}">
+  {% if estado_filtro %}<input type="hidden" name="estado" value="{{ estado_filtro }}">{% endif %}
+  <input type="search" name="q" value="{{ query }}" placeholder="Buscar por folio, nombre o matrícula…" autocomplete="off">
+  <select name="apellido" class="filtro-apellido" aria-label="Filtrar por apellido">
+    <option value="">Todos los apellidos</option>
+    {% for ap in apellidos_disponibles %}
+      <option value="{{ ap }}" {% if apellido_filtro == ap %}selected{% endif %}>{{ ap }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn-buscar">Buscar</button>
+  {% if query or apellido_filtro %}
+    <a class="btn-limpiar" href="{% url 'comedor:pedidos_aceptados' %}?fecha={{ fecha_consulta|date:'Y-m-d' }}{% if estado_filtro %}&estado={{ estado_filtro }}{% endif %}">Limpiar</a>
+  {% endif %}
+</form>
+
+{% if query or apellido_filtro %}
+  <p class="busqueda-resultados">
+    Mostrando {{ aceptados|length }} de {{ total_aceptados }} pedidos aceptados
+    {% if query %} con «{{ query }}»{% endif %}
+    {% if apellido_filtro %} · apellido: {{ apellido_filtro }}{% endif %}
+  </p>
+{% endif %}
+
+<nav class="categorias-tabs" aria-label="Filtrar pedidos aceptados por estado de entrega">
+  <a class="categoria-tab{% if not estado_filtro %} activa{% endif %}"
+     href="{% url 'comedor:pedidos_aceptados' %}?fecha={{ fecha_consulta|date:'Y-m-d' }}{% if query %}&q={{ query }}{% endif %}{% if apellido_filtro %}&apellido={{ apellido_filtro }}{% endif %}">
+    Todos <span class="tab-cuenta">{{ aceptados|length }}</span>
+  </a>
+  <a class="categoria-tab{% if estado_filtro == 'sin_entregar' %} activa{% endif %}"
+     href="{% url 'comedor:pedidos_aceptados' %}?fecha={{ fecha_consulta|date:'Y-m-d' }}&estado=sin_entregar{% if query %}&q={{ query }}{% endif %}{% if apellido_filtro %}&apellido={{ apellido_filtro }}{% endif %}">
+    Sin entregar <span class="tab-cuenta">{{ sin_entregar|length }}</span>
+  </a>
+  <a class="categoria-tab{% if estado_filtro == 'entregado' %} activa{% endif %}"
+     href="{% url 'comedor:pedidos_aceptados' %}?fecha={{ fecha_consulta|date:'Y-m-d' }}&estado=entregado{% if query %}&q={{ query }}{% endif %}{% if apellido_filtro %}&apellido={{ apellido_filtro }}{% endif %}">
+    Entregado <span class="tab-cuenta">{{ entregados|length }}</span>
+  </a>
+</nav>
+
+{% if aceptados %}
+  {% if not estado_filtro or estado_filtro == 'sin_entregar' %}
+    <section class="entrega-seccion" aria-labelledby="titulo-sin-entregar">
+      <h3 class="entrega-seccion-titulo" id="titulo-sin-entregar">
+        Sin entregar <span class="entrega-conteo conteo-pendiente">{{ sin_entregar|length }}</span>
+      </h3>
+      {% if sin_entregar %}
+        <div class="lista-aceptados">
+          {% for pedido in sin_entregar %}
+            <article class="tarjeta-aceptado">
+              <div>
+                <div class="aceptado-alumno">
+                  {% if pedido.alumno.foto %}
+                    <img class="aceptado-foto" src="{{ pedido.alumno.foto.url }}" alt="Foto de {{ pedido.alumno.nombre_completo }}">
+                  {% else %}
+                    <span class="aceptado-foto aceptado-foto-vacia" aria-hidden="true">{{ pedido.alumno.nombre|first }}</span>
+                  {% endif %}
+                  <div>
+                    <span class="aceptado-folio">{{ pedido.folio }}</span>
+                    <span class="aceptado-hora">• {{ pedido.creada|date:"H:i" }} hrs</span>
+                    <div><strong>{{ pedido.alumno.nombre_completo }}</strong> ({{ pedido.alumno.matricula }})</div>
+                  </div>
+                </div>
+                <ul class="aceptado-items">
+                  {% for item in pedido.alimentos %}
+                    <li>{{ item.cantidad }}x {{ item.nombre }} — ${{ item.subtotal|default:item.precio }}</li>
+                  {% endfor %}
+                </ul>
+                <p class="aceptado-total">Total: ${{ pedido.total }}</p>
+              </div>
+
+              <div class="aceptado-controles">
+                <span class="estado-entrega estado-sin-entregar">Sin entregar</span>
+                {% if puede_gestionar %}
+                  <form method="post" action="{% url 'comedor:cambiar_estado_entrega' pedido.pk %}" enctype="multipart/form-data" class="form-entrega">
+                    {% csrf_token %}
+                    <input type="hidden" name="entregado" value="1">
+                    <input type="hidden" name="estado" value="{{ estado_filtro }}">
+                    <input type="hidden" name="q" value="{{ query }}">
+                    <input type="hidden" name="apellido" value="{{ apellido_filtro }}">
+                    <div class="firma-grupo">
+                      <label for="firma-{{ pedido.pk }}">Firma de recibido (imagen):</label>
+                      <input type="file" name="firma" id="firma-{{ pedido.pk }}" accept="image/*" required onchange="this.form.querySelector('.btn-entregar').disabled = false">
+                    </div>
+                    <button type="submit" class="btn-entregar" disabled>Marcar como entregado</button>
+                  </form>
+                {% endif %}
+                <a class="btn-detalles-sec" href="{% url 'comedor:detalles_pedido' pedido.pk %}">Ver detalles</a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="sin-registros">No hay pedidos sin entregar en esta fecha.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {% if not estado_filtro or estado_filtro == 'entregado' %}
+    <section class="entrega-seccion" aria-labelledby="titulo-entregados">
+      <h3 class="entrega-seccion-titulo" id="titulo-entregados">
+        Entregado <span class="entrega-conteo conteo-entregado">{{ entregados|length }}</span>
+      </h3>
+      {% if entregados %}
+        <div class="lista-aceptados">
+          {% for pedido in entregados %}
+            <article class="tarjeta-aceptado es-entregado">
+              <div>
+                <div class="aceptado-alumno">
+                  {% if pedido.alumno.foto %}
+                    <img class="aceptado-foto" src="{{ pedido.alumno.foto.url }}" alt="Foto de {{ pedido.alumno.nombre_completo }}">
+                  {% else %}
+                    <span class="aceptado-foto aceptado-foto-vacia" aria-hidden="true">{{ pedido.alumno.nombre|first }}</span>
+                  {% endif %}
+                  <div>
+                    <span class="aceptado-folio">{{ pedido.folio }}</span>
+                    <span class="aceptado-hora">• {{ pedido.creada|date:"H:i" }} hrs</span>
+                    <div><strong>{{ pedido.alumno.nombre_completo }}</strong> ({{ pedido.alumno.matricula }})</div>
+                  </div>
+                </div>
+                <ul class="aceptado-items">
+                  {% for item in pedido.alimentos %}
+                    <li>{{ item.cantidad }}x {{ item.nombre }} — ${{ item.subtotal|default:item.precio }}</li>
+                  {% endfor %}
+                </ul>
+                <p class="aceptado-total">Total: ${{ pedido.total }}</p>
+                {% if pedido.firma_entrega %}
+                  <p style="margin-top: 0.5rem;"><strong>Firma de recibido:</strong></p>
+                  <img class="firma-miniatura" src="{{ pedido.firma_entrega.url }}" alt="Firma de recibido del pedido {{ pedido.folio }}">
+                {% endif %}
+              </div>
+
+              <div class="aceptado-controles">
+                <span class="estado-entrega estado-entregado">Entregado</span>
+                {% if puede_gestionar %}
+                  <form method="post" action="{% url 'comedor:cambiar_estado_entrega' pedido.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="entregado" value="0">
+                    <input type="hidden" name="estado" value="{{ estado_filtro }}">
+                    <input type="hidden" name="q" value="{{ query }}">
+                    <input type="hidden" name="apellido" value="{{ apellido_filtro }}">
+                    <button type="submit" class="btn-revertir">Marcar sin entregar</button>
+                  </form>
+                {% endif %}
+                <a class="btn-detalles-sec" href="{% url 'comedor:detalles_pedido' pedido.pk %}">Ver detalles</a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="sin-registros">Todavía no hay pedidos marcados como entregados en esta fecha.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+{% else %}
+  <p class="sin-registros">
+    {% if query or apellido_filtro %}
+      No se encontraron pedidos aceptados que coincidan con la búsqueda.
+    {% else %}
+      No hay pedidos aceptados registrados para el día {{ fecha_consulta|date:"d/m/Y" }}.
+    {% endif %}
+  </p>
+{% endif %}
+{% endblock %}

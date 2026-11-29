@@ -52,6 +52,12 @@ class ConfirmarCompraForm(forms.Form):
 
 
 class RegistroAlumnoForm(forms.ModelForm):
+    foto = forms.ImageField(
+        required=True,
+        label='Foto de perfil',
+        help_text='Obligatoria. JPG, PNG o WebP, máximo 5 MB.',
+        widget=forms.FileInput(attrs={'accept': 'image/jpeg,image/png,image/webp'}),
+    )
     matricula = forms.RegexField(
         regex=r'\A[0-9]{8}\Z', strip=False,
         label='Matrícula', help_text='Exactamente 8 dígitos. Conserva los ceros iniciales.',
@@ -70,8 +76,8 @@ class RegistroAlumnoForm(forms.ModelForm):
         model = Alumno
         fields = ['nombre', 'apellido_paterno', 'apellido_materno', 'correo', 'password', 'confirmar_password', 'matricula', 'foto']
         labels = {'nombre': 'Nombre', 'apellido_paterno': 'Apellido paterno', 'apellido_materno': 'Apellido materno', 'correo': 'Correo electrónico', 'foto': 'Foto de perfil'}
-        help_texts = {'apellido_materno': 'Opcional.', 'foto': 'Opcional. JPG, PNG o WebP, máximo 5 MB.'}
-        widgets = {'correo': forms.EmailInput(attrs={'autocomplete': 'email'}), 'foto': forms.FileInput(attrs={'accept': 'image/jpeg,image/png,image/webp'})}
+        help_texts = {'apellido_materno': 'Opcional.'}
+        widgets = {'correo': forms.EmailInput(attrs={'autocomplete': 'email'})}
 
     def clean(self):
         data = super().clean()
